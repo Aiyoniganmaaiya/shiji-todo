@@ -1,0 +1,12 @@
+# 构建与测试产物
+work/
+*.pdb
+*.user
+*.suo
+bin/
+obj/
+
+# 系统文件
+Thumbs.db
+desktop.ini
+.DS_Store
