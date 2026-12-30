@@ -8,66 +8,137 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Threading;
-public class Entry { public string Title{get;set;} public bool Done{get;set;} public bool Star{get;set;} }
-public class Board { public string Name{get;set;} public List<Entry> Items=new List<Entry>(); public override string ToString(){return Name+"    "+Items.Count(x=>!x.Done);} }
+public class Entry { public string Id=Guid.NewGuid().ToString(); public bool Active{get;set;} public string Title{get;set;} public bool Done{get;set;} public bool Star{get;set;} }
+public class Board { public string Id=Guid.NewGuid().ToString(); public int CountOpen {get{return Items.Count(x=>!x.Done);}} public string Name{get;set;} public List<Entry> Items=new List<Entry>(); public override string ToString(){return Name+"    "+Items.Count(x=>!x.Done);} }
 class Todo {
-const string ui=@"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Title='拾记  ·  Todo' Width='850' Height='600' MinWidth='670' MinHeight='460' WindowStartupLocation='CenterScreen' FontFamily='Microsoft YaHei UI' FontSize='14' Background='#F7F8FC' Foreground='#222941'>
+const string ui=@"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Title='拾记  ·  Todo' Width='1130' Height='720' MinWidth='890' MinHeight='460' WindowStartupLocation='CenterScreen' FontFamily='Microsoft YaHei UI' FontSize='14' Background='White' Foreground='#222941'>
 <Window.Resources>
 <Style TargetType='Button'><Setter Property='Background' Value='#E8EBF6'/><Setter Property='Foreground' Value='#455177'/><Setter Property='Cursor' Value='Hand'/><Setter Property='Padding' Value='12,7'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='Button'><Border x:Name='box' CornerRadius='8' Background='{TemplateBinding Background}' Padding='{TemplateBinding Padding}'><ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='box' Property='Opacity' Value='0.72'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
 <Style TargetType='TextBox'><Setter Property='BorderThickness' Value='0'/><Setter Property='Padding' Value='8,7'/><Setter Property='VerticalContentAlignment' Value='Center'/></Style>
 <Style TargetType='ListBox'><Setter Property='BorderThickness' Value='0'/><Setter Property='Background' Value='Transparent'/><Setter Property='HorizontalContentAlignment' Value='Stretch'/><Setter Property='ScrollViewer.HorizontalScrollBarVisibility' Value='Disabled'/><Setter Property='VirtualizingPanel.VirtualizationMode' Value='Recycling'/></Style>
-</Window.Resources>
-<Grid><Grid.ColumnDefinitions><ColumnDefinition Width='195'/><ColumnDefinition/></Grid.ColumnDefinitions>
-<Border Background='#202942' Padding='16,24'><DockPanel>
-<TextBlock DockPanel.Dock='Top' Foreground='White' FontSize='23' FontWeight='Bold' Margin='6,0,0,28'>拾记  <Run FontSize='11' Foreground='#AEBBF6'>TODO</Run></TextBlock>
-<TextBlock DockPanel.Dock='Top' Foreground='#B1BDDA' Margin='6,0,0,10'>我的清单</TextBlock>
-<Button DockPanel.Dock='Bottom' Name='desktop' Margin='0,8,0,0'>显示桌面便签</Button><Button DockPanel.Dock='Bottom' Name='create' Background='#354263' Foreground='White'>＋ 新建清单</Button>
-<ListBox Name='boards' Margin='0,0,0,12'><ListBox.ItemContainerStyle><Style TargetType='ListBoxItem'><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ListBoxItem'><Border Name='b' Padding='10,10' Margin='0,2' CornerRadius='8' Background='Transparent'><TextBlock Foreground='White' Text='{Binding}' TextTrimming='CharacterEllipsis'/></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='b' Property='Background' Value='#344264'/></Trigger><Trigger Property='IsSelected' Value='True'><Setter TargetName='b' Property='Background' Value='#5667DB'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle></ListBox>
+<DataTemplate x:Key='card'><Border Background='White' BorderBrush='#E2E5EE' BorderThickness='1' CornerRadius='9' Margin='1,1,1,7' Padding='11,12,9,7'><StackPanel>
+<DockPanel><CheckBox Name='done' Margin='0,3,9,0' VerticalAlignment='Top' IsChecked='{Binding Done,Mode=OneWay}' ToolTip='完成或恢复'/><TextBlock Name='label' Text='{Binding Title}' TextWrapping='Wrap' LineHeight='21'/></DockPanel>
+<DockPanel Margin='0,10,0,0'><Button Name='del' DockPanel.Dock='Right' Background='Transparent' Foreground='#8A92A6' ToolTip='删除' FontSize='17' Padding='6,1'>×</Button>
+<Button Name='pin' DockPanel.Dock='Right' Background='Transparent' Foreground='#8791A5' ToolTip='置顶或取消置顶' FontSize='17' Padding='6,1'>☆</Button>
+<Button Name='move' HorizontalAlignment='Left' FontSize='12' Padding='9,4' Background='#EDF0FF' Foreground='#434EBB'>开始 →</Button></DockPanel>
+</StackPanel></Border><DataTemplate.Triggers>
+<DataTrigger Binding='{Binding Active}' Value='True'><Setter TargetName='move' Property='Content' Value='进行中 · 暂停'/><Setter TargetName='move' Property='Background' Value='#FFF2D8'/><Setter TargetName='move' Property='Foreground' Value='#955509'/></DataTrigger>
+<DataTrigger Binding='{Binding Done}' Value='True'><Setter TargetName='label' Property='TextDecorations' Value='Strikethrough'/><Setter TargetName='label' Property='Foreground' Value='#798297'/><Setter TargetName='move' Property='Content' Value='重新开始'/></DataTrigger>
+<DataTrigger Binding='{Binding Star}' Value='True'><Setter TargetName='pin' Property='Content' Value='★'/><Setter TargetName='pin' Property='Foreground' Value='#DA8D12'/></DataTrigger>
+</DataTemplate.Triggers></DataTemplate>
+<Style TargetType='ListBoxItem'><Setter Property='HorizontalContentAlignment' Value='Stretch'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ListBoxItem'><ContentPresenter/></ControlTemplate></Setter.Value></Setter></Style>
+</Window.Resources><Grid><Grid.ColumnDefinitions><ColumnDefinition Width='202'/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Border Background='#F5F6F9' BorderBrush='#E2E5ED' BorderThickness='0,0,1,0' Padding='15,24'><DockPanel>
+<StackPanel DockPanel.Dock='Top' Orientation='Horizontal' Margin='5,0,0,32'><Border CornerRadius='9' Background='#5056CD' Width='34' Height='34'><Path Stroke='White' StrokeThickness='2.5' Data='M8,17 L15,24 L26,10 M8,10 L13,10'/></Border><TextBlock FontSize='19' FontWeight='Bold' Margin='10,3'>拾记</TextBlock></StackPanel>
+<TextBlock DockPanel.Dock='Top' Foreground='#727B90' FontSize='12' Margin='8,0,0,10'>我的清单</TextBlock>
+<Button DockPanel.Dock='Bottom' Name='desktop' Background='#E7EAF3' Margin='0,12,0,0'>显示桌面便签</Button>
+<Button DockPanel.Dock='Bottom' Name='create' Background='White'>＋ 新建清单</Button>
+<ListBox Name='boards'><ListBox.ItemContainerStyle><Style TargetType='ListBoxItem'><Setter Property='Cursor' Value='Hand'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ListBoxItem'><Border Name='b' Padding='10,11' Margin='0,2' CornerRadius='8' Background='Transparent'><DockPanel><TextBlock Text='{Binding CountOpen}' DockPanel.Dock='Right' FontSize='12' Margin='6,1,0,0' Foreground='#626C88'/><TextBlock FontFamily='Segoe MDL2 Assets' Margin='0,3,9,0' Text='&#xE8FD;'/><TextBlock Text='{Binding Name}' TextTrimming='CharacterEllipsis'/></DockPanel></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='b' Property='Background' Value='#EAECF2'/></Trigger><Trigger Property='IsSelected' Value='True'><Setter TargetName='b' Property='Background' Value='#E2E5FF'/><Setter Property='Foreground' Value='#393FAC'/><Setter Property='FontWeight' Value='SemiBold'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle></ListBox>
 </DockPanel></Border>
-<DockPanel Grid.Column='1' Margin='26,24'>
-<DockPanel DockPanel.Dock='Top'><StackPanel DockPanel.Dock='Right' Orientation='Horizontal'><Button Name='rename'>改名</Button><Button Name='remove' Margin='6,0,0,0'>删除清单</Button></StackPanel><TextBlock Name='heading' TextTrimming='CharacterEllipsis' FontSize='24' FontWeight='Bold'/></DockPanel>
-<TextBlock Name='stats' DockPanel.Dock='Top' Foreground='#697490' Margin='0,8'/>
-<ProgressBar Name='bar' DockPanel.Dock='Top' Height='4' BorderThickness='0' Background='#DFE4F3' Foreground='#28B393'/>
-<Border DockPanel.Dock='Top' Background='White' CornerRadius='10' Padding='6' Margin='0,20,0,14'><DockPanel><Button Name='add' DockPanel.Dock='Right' Background='#5364DB' Foreground='White'>＋ 添加</Button><Grid><TextBox Name='input'/><TextBlock Name='hint' IsHitTestVisible='False' Margin='10,0' VerticalAlignment='Center' Foreground='#8991AA'>记一件事，回车添加</TextBlock></Grid></DockPanel></Border>
-<DockPanel DockPanel.Dock='Top' Margin='0,0,0,12'><CheckBox Name='hide' DockPanel.Dock='Right' VerticalAlignment='Center' Margin='10,0'>隐藏已完成</CheckBox><TextBlock VerticalAlignment='Center' Foreground='#697490'>搜索  </TextBlock><TextBox Name='search' ToolTip='搜索当前清单 Ctrl+F'/></DockPanel>
-<DockPanel DockPanel.Dock='Bottom' Margin='0,12,0,0'><Button Name='undo' DockPanel.Dock='Right'>撤销删除</Button><TextBlock Name='status' VerticalAlignment='Center' Foreground='#697490' FontSize='12'/></DockPanel>
-<Grid><TextBlock Name='empty' VerticalAlignment='Center' HorizontalAlignment='Center' Foreground='#697490'/>
-<ListBox Name='tasks'><ListBox.ItemTemplate><DataTemplate>
-<Border Background='White' CornerRadius='8' Margin='0,2' Padding='10,8'><DockPanel>
-<CheckBox Name='done' VerticalAlignment='Center' IsChecked='{Binding Done,Mode=OneWay}' ToolTip='完成或恢复'/>
-<Button Name='del' DockPanel.Dock='Right' Background='Transparent' Foreground='#B45767' ToolTip='删除' FontSize='18' Padding='9,2'>×</Button>
-<Button Name='pin' DockPanel.Dock='Right' Background='Transparent' Foreground='#CB881F' ToolTip='置顶或取消置顶' FontSize='19' Padding='9,2'>☆</Button>
-<TextBlock Name='label' Margin='12,0' Text='{Binding Title}' TextWrapping='Wrap' VerticalAlignment='Center'/>
-</DockPanel></Border><DataTemplate.Triggers>
-<DataTrigger Binding='{Binding Done}' Value='True'><Setter TargetName='label' Property='TextDecorations' Value='Strikethrough'/><Setter TargetName='label' Property='Foreground' Value='#8791A5'/></DataTrigger>
-<DataTrigger Binding='{Binding Star}' Value='True'><Setter TargetName='pin' Property='Content' Value='★'/></DataTrigger>
-</DataTemplate.Triggers></DataTemplate></ListBox.ItemTemplate></ListBox></Grid>
-</DockPanel></Grid></Window>";
+<DockPanel Grid.Column='1' Margin='25,24'>
+<DockPanel DockPanel.Dock='Top'><StackPanel DockPanel.Dock='Right' Orientation='Horizontal'><Button Name='rename' Background='#F4F5F9'>改名</Button><Button Name='remove' Margin='6,0,0,0' Background='#F4F5F9'>删除清单</Button></StackPanel><TextBlock Name='heading' TextTrimming='CharacterEllipsis' FontSize='25' FontWeight='Bold'/></DockPanel>
+<DockPanel DockPanel.Dock='Top' Margin='0,10,0,20'><TextBlock Name='stats' Foreground='#697490' FontSize='13'/><ProgressBar Name='bar' Margin='18,0,0,0' Height='5' BorderThickness='0' Background='#ECEEF5' Foreground='#565EDB'/></DockPanel>
+<DockPanel DockPanel.Dock='Top' Margin='0,0,0,18'><CheckBox Name='hide' DockPanel.Dock='Right' VerticalAlignment='Center' Margin='14,0'>隐藏已完成</CheckBox><Border BorderBrush='#DEE2EA' BorderThickness='1' CornerRadius='8'><DockPanel><TextBlock Margin='12,0,0,0' VerticalAlignment='Center' FontFamily='Segoe MDL2 Assets' Text='&#xE721;'/><Grid><TextBox Name='search' Margin='2'/><TextBlock IsHitTestVisible='False' Margin='12,0' VerticalAlignment='Center' Foreground='#848CA1' Text='搜索当前清单    Ctrl + F'><TextBlock.Style><Style TargetType='TextBlock'><Setter Property='Visibility' Value='Collapsed'/><Style.Triggers><DataTrigger Binding='{Binding Text,ElementName=search}' Value=''><Setter Property='Visibility' Value='Visible'/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></Grid></DockPanel></Border></DockPanel>
+<DockPanel DockPanel.Dock='Bottom' Margin='0,10,0,0'><Button Name='undo' DockPanel.Dock='Right'>撤销删除</Button><TextBlock Name='status' VerticalAlignment='Center' Foreground='#697490' FontSize='12'/></DockPanel>
+<Border DockPanel.Dock='Bottom' Background='White' BorderBrush='#D6DAEA' BorderThickness='1' CornerRadius='10' Padding='6' Margin='0,16,0,0'><DockPanel><Button Name='add' DockPanel.Dock='Right' Background='#5056CD' Foreground='White'>＋ 添加任务</Button><Grid><TextBox Name='input'/><TextBlock Name='hint' IsHitTestVisible='False' Margin='10,0' VerticalAlignment='Center' Foreground='#79829A'>记一件事，回车添加</TextBlock></Grid></DockPanel></Border>
+<Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Name='last'/></Grid.ColumnDefinitions>
+<Border Grid.Column='0' Background='#F5F6F9' CornerRadius='12' Padding='7,13,7,7' Margin='0,0,6,0'><DockPanel>
+<StackPanel DockPanel.Dock='Top' Orientation='Horizontal' Margin='7,0,0,12'><Ellipse Width='9' Height='9' Fill='#8796AE'/><TextBlock FontWeight='SemiBold' Margin='8,0'>待办</TextBlock><Border Background='#E6E9F0' CornerRadius='8' Padding='7,1'><TextBlock Name='count0' FontSize='12' Foreground='#515C73'/></Border></StackPanel>
+<Grid><TextBlock Name='empty0' Margin='0,35' HorizontalAlignment='Center' Foreground='#8791A5' FontSize='12'/><ListBox Name='tasks'/></Grid>
+</DockPanel></Border>
+
+<Border Grid.Column='1' Background='#F5F6F9' CornerRadius='12' Padding='7,13,7,7' Margin='6,0,6,0'><DockPanel>
+<StackPanel DockPanel.Dock='Top' Orientation='Horizontal' Margin='7,0,0,12'><Ellipse Width='9' Height='9' Fill='#E79A29'/><TextBlock FontWeight='SemiBold' Margin='8,0'>进行中</TextBlock><Border Background='#E6E9F0' CornerRadius='8' Padding='7,1'><TextBlock Name='count1' FontSize='12' Foreground='#515C73'/></Border></StackPanel>
+<Grid><TextBlock Name='empty1' Margin='0,35' HorizontalAlignment='Center' Foreground='#8791A5' FontSize='12'/><ListBox Name='active'/></Grid>
+</DockPanel></Border>
+
+<Border Grid.Column='2' Background='#F5F6F9' CornerRadius='12' Padding='7,13,7,7' Margin='6,0,0,0'><DockPanel>
+<StackPanel DockPanel.Dock='Top' Orientation='Horizontal' Margin='7,0,0,12'><Ellipse Width='9' Height='9' Fill='#23A67E'/><TextBlock FontWeight='SemiBold' Margin='8,0'>已完成</TextBlock><Border Background='#E6E9F0' CornerRadius='8' Padding='7,1'><TextBlock Name='count2' FontSize='12' Foreground='#515C73'/></Border></StackPanel>
+<Grid><TextBlock Name='empty2' Margin='0,35' HorizontalAlignment='Center' Foreground='#8791A5' FontSize='12'/><ListBox Name='finished'/></Grid>
+</DockPanel></Border>
+
+</Grid></DockPanel></Grid></Window>";
 Window w; ListBox boards,tasks; TextBox input,search; List<Board> data=new List<Board>(); Board current; Stack<Action> history=new Stack<Action>();
-string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ShijiTodo","lists.xml");
+string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ShijiTodo","lists.json");
 XmlSerializer xml=new XmlSerializer(typeof(List<Board>));
 T Get<T>(string id){return (T)w.FindName(id);}
 void Click(string id,Action a){Get<Button>(id).Click+=delegate{a();};}
+ListBox[] lanes;
+string legacy {get{return Path.ChangeExtension(path,".xml");}}
+string baseline;
+System.Web.Script.Serialization.JavaScriptSerializer codec=new System.Web.Script.Serialization.JavaScriptSerializer{MaxJsonLength=Int32.MaxValue};
+string Encode(List<Board> list){
+return codec.Serialize(new {schemaVersion=1,lists=list.Select(b=>new {id=b.Id,name=b.Name,tasks=b.Items.Select(x=>new {id=x.Id,title=x.Title,status=x.Done?"done":x.Active?"in_progress":"todo",starred=x.Star}).ToArray()}).ToArray()});
+}
+Dictionary<string,object> Fields(object value,params string[] keys){
+var d=value as Dictionary<string,object>;
+if(d==null||d.Count!=keys.Length||!keys.All(k=>d.ContainsKey(k)&&d[k]!=null))throw new InvalidDataException("JSON 字段不符合格式");
+return d;
+}
+List<Board> Decode(string json){
+var root=Fields(codec.DeserializeObject(json),"schemaVersion","lists");
+if(!object.Equals(root["schemaVersion"],1))throw new InvalidDataException("不支持的数据版本");
+var result=new List<Board>();var ids=new HashSet<string>();
+foreach(var obj in (object[])root["lists"]){
+var b=Fields(obj,"id","name","tasks");
+var board=new Board{Id=(string)b["id"],Name=(string)b["name"]};
+if(string.IsNullOrWhiteSpace(board.Name)||string.IsNullOrWhiteSpace(board.Id)||!ids.Add(board.Id))throw new InvalidDataException("清单名称或 ID 无效");
+foreach(var row in (object[])b["tasks"]){
+var t=Fields(row,"id","title","status","starred");
+string state=(string)t["status"];
+var item=new Entry{Id=(string)t["id"],Title=(string)t["title"],Done=state=="done",Active=state=="in_progress",Star=(bool)t["starred"]};
+if(string.IsNullOrWhiteSpace(item.Title)||string.IsNullOrWhiteSpace(item.Id)||!ids.Add(item.Id)||!new[]{"todo","done","in_progress"}.Contains(state))throw new InvalidDataException("任务字段或 ID 无效");
+board.Items.Add(item);
+}
+result.Add(board);
+}
+if(result.Count==0)throw new InvalidDataException("请至少保留一个清单");
+return result;
+}
+void LoadData(){
+if(File.Exists(path)){baseline=File.ReadAllText(path);data=Decode(baseline);return;}
+if(File.Exists(legacy))using(var f=File.OpenRead(legacy))data=(List<Board>)xml.Deserialize(f);
+if(data.Count==0)data.Add(new Board{Name="收件箱"});
+Save();
+}
 void Save(){
 Directory.CreateDirectory(Path.GetDirectoryName(path));
-using(var f=File.Create(path+".tmp"))xml.Serialize(f,data);
+string next=Encode(data);
+using(var guard=File.Open(path+".lock",FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None)){
+if((File.Exists(path)?File.ReadAllText(path):null)!=baseline)throw new IOException("数据已被外部修改，请重新载入后再操作。");
+File.WriteAllText(path+".tmp",next);
 if(File.Exists(path))File.Replace(path+".tmp",path,path+".bak");else File.Move(path+".tmp",path);
+baseline=next;
+}
+}
+void Reload(){
+try{
+string fresh=File.ReadAllText(path);if(fresh==baseline)return;
+var list=Decode(fresh);var id=current.Id;data=list;baseline=fresh;history.Clear();
+boards.ItemsSource=data;Select(data.FirstOrDefault(b=>b.Id==id)??data[0]);
+Get<TextBlock>("status").Text="已同步外部更新";
+}catch(Exception){Get<TextBlock>("status").Text="外部文件无法读取，请检查 JSON";}
 }
 void Refresh(){
 boards.Items.Refresh();
 Get<TextBlock>("heading").Text=current.Name;
 int n=current.Items.Count,k=current.Items.Count(x=>x.Done);
-Get<TextBlock>("stats").Text=String.Format("{0} 件待办    ·    已完成 {1} / {2}",n-k,k,n);
+Get<TextBlock>("stats").Text=String.Format("共 {0} 项    /    进行中 {1}    /    完成 {2}",n,current.Items.Count(x=>x.Active),k);
 Get<ProgressBar>("bar").Value=n==0?0:100.0*k/n;
-var rows=current.Items.Where(x=>(!x.Done||Get<CheckBox>("hide").IsChecked!=true)&&x.Title.IndexOf(search.Text.Trim(),StringComparison.OrdinalIgnoreCase)>=0).OrderBy(x=>x.Done).ThenByDescending(x=>x.Star).ToList();
-tasks.ItemsSource=rows;SyncNote();
-Get<TextBlock>("empty").Text=rows.Count>0?"":n==0?"把第一件想记住的事写在上方。":search.Text.Trim().Length>0?"没有找到匹配的事项":"全部完成，休息一下吧！";
+var rows=current.Items.Where(x=>x.Title.IndexOf(search.Text.Trim(),StringComparison.OrdinalIgnoreCase)>=0).OrderByDescending(x=>x.Star).ToLookup(x=>x.Done?2:x.Active?1:0);
+Get<ColumnDefinition>("last").Width=Get<CheckBox>("hide").IsChecked==true?new GridLength(0):new GridLength(1,GridUnitType.Star);
+for(int i=0;i<3;i++){
+var group=rows[i].ToList();lanes[i].ItemsSource=group;
+Get<TextBlock>("count"+i).Text=group.Count.ToString();
+Get<TextBlock>("empty"+i).Text=group.Count>0?"":search.Text.Trim().Length>0?"没有匹配项":new[]{"暂无待办","点击「开始」移入","暂无已完成事项"}[i];
+}
+SyncNote();
 Get<Button>("undo").Visibility=history.Count>0?Visibility.Visible:Visibility.Collapsed;
 Get<Button>("remove").IsEnabled=data.Count>1;
 }
 void Changed(){
 Refresh();
-try{Save();Get<TextBlock>("status").Text="已保存到本机";}catch(Exception e){MessageBox.Show("保存失败，请检查磁盘权限。\n"+e.Message);}
+try{Save();Get<TextBlock>("status").Text="已保存到本机";}catch(Exception e){Reload();MessageBox.Show("操作未保存。\n"+e.Message);}
 }
 void Select(Board b){current=b;boards.Items.Refresh();boards.SelectedItem=b;search.Clear();Refresh();}
 void Add(){
@@ -91,7 +162,7 @@ data.Remove(b);history.Push(delegate{data.Insert(i,b);Select(b);});Select(data[0
 }
 void Row(object sender,RoutedEventArgs e){
 var c=e.OriginalSource as FrameworkElement;if(c==null)return;var x=c.DataContext as Entry;if(x==null)return;
-if(c.Name=="done")x.Done=!x.Done;
+if(c.Name=="done"){x.Done=!x.Done;x.Active=false;}else if(c.Name=="move"){x.Done=false;x.Active=!x.Active;}
 else if(c.Name=="pin")x.Star=!x.Star;
 else if(c.Name=="del"){var b=current;int i=b.Items.IndexOf(x);b.Items.Remove(x);history.Push(delegate{b.Items.Insert(i,x);Select(b);});}
 else return;Changed();
@@ -101,7 +172,7 @@ Window note;
 ListBox mini;
 TextBox quick;
 bool quitting;
-string prefs {get{return path+".desktop";}}
+string prefs {get{return legacy+".desktop";}}
 void SyncNote(){
 if(note==null)return;
 var rows=current.Items.Where(x=>!x.Done).OrderByDescending(x=>x.Star).ToList();
@@ -123,9 +194,9 @@ Get<Button>("desktop").Content=note.IsVisible?"隐藏桌面便签":"显示桌面
 Remember();
 }
 void SetupNote(bool test){
-note=(Window)XamlReader.Parse(@"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='拾记 · 桌面便签' Width='320' Height='390' WindowStyle='None' ResizeMode='NoResize' ShowInTaskbar='False' FontFamily='Microsoft YaHei UI' FontSize='13' Background='#F4F6FE'>
+note=(Window)XamlReader.Parse(@"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='拾记 · 桌面便签' Width='320' Height='440' WindowStyle='None' ResizeMode='NoResize' ShowInTaskbar='False' FontFamily='Microsoft YaHei UI' FontSize='13' Background='#F4F6FE'>
 <Border BorderBrush='#BAC4E8' BorderThickness='1'><DockPanel>
-<Border Name='handle' DockPanel.Dock='Top' Background='#293658' Padding='12,10' Cursor='SizeAll'><DockPanel>
+<Border Name='handle' DockPanel.Dock='Top' Background='#444BB9' Padding='12,10' Cursor='SizeAll'><DockPanel>
 <Button DockPanel.Dock='Right' Name='dismiss' Padding='7,2' Background='Transparent' Foreground='White' ToolTip='关闭便签，返回主窗口'>×</Button>
 <Button DockPanel.Dock='Right' Name='open' Padding='7,2' Background='#465583' Foreground='White'>主窗口</Button>
 <TextBlock Name='title' Foreground='White' FontWeight='Bold' VerticalAlignment='Center' TextTrimming='CharacterEllipsis'/></DockPanel></Border>
@@ -164,20 +235,17 @@ if(p[0]=="True"){if(int.TryParse(p[4],out index)&&index>=0&&index<data.Count)Sel
 }
 
 void Run(bool test){
-if(test)path=Path.Combine(Environment.CurrentDirectory,"work","test.xml");
-if(File.Exists(path))using(var f=File.OpenRead(path))data=(List<Board>)xml.Deserialize(f);
-if(data.Count==0)data.Add(new Board{Name="收件箱"});
-w=(Window)XamlReader.Parse(ui);boards=Get<ListBox>("boards");tasks=Get<ListBox>("tasks");input=Get<TextBox>("input");search=Get<TextBox>("search");
+if(test){Directory.CreateDirectory("work");path=Path.Combine(Environment.CurrentDirectory,"work",Guid.NewGuid()+".json");}LoadData();w=(Window)XamlReader.Parse(ui);boards=Get<ListBox>("boards");tasks=Get<ListBox>("tasks");input=Get<TextBox>("input");search=Get<TextBox>("search");
 boards.ItemsSource=data;
-boards.SelectionChanged+=delegate{var b=boards.SelectedItem as Board;if(b!=null&&current!=b){current=b;search.Clear();Refresh();}};
+lanes=new[]{tasks,Get<ListBox>("active"),Get<ListBox>("finished")};foreach(var lane in lanes){lane.ItemTemplate=(DataTemplate)w.Resources["card"];lane.AddHandler(Button.ClickEvent,new RoutedEventHandler(Row));}boards.SelectionChanged+=delegate{var b=boards.SelectedItem as Board;if(b!=null&&current!=b){current=b;search.Clear();Refresh();}};
 Select(data[0]);Get<TextBlock>("status").Text="本机自动保存   ·   Ctrl+N 新建清单";
 Click("create",()=>Edit(true));Click("rename",()=>Edit(false));Click("remove",Remove);Click("add",Add);Click("undo",Undo);
 Get<CheckBox>("hide").Click+=delegate{Refresh();};search.TextChanged+=delegate{Refresh();};
 input.TextChanged+=delegate{Get<TextBlock>("hint").Visibility=input.Text.Length==0?Visibility.Visible:Visibility.Hidden;};
 input.KeyDown+=(s,e)=>{if(e.Key==Key.Enter)Add();};
-tasks.AddHandler(Button.ClickEvent,new RoutedEventHandler(Row));
+
 w.PreviewKeyDown+=(s,e)=>{if(Keyboard.Modifiers==ModifierKeys.Control){if(e.Key==Key.N)Edit(true);if(e.Key==Key.F){search.Focus();search.SelectAll();}}if(e.Key==Key.Escape){search.Clear();input.Focus();}};
-SetupNote(test);if(test){var second=new Board{Name="学习"};data.Add(second);Select(second);quick.Text="测试";((Button)note.FindName("plus")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));note.Measure(new Size(320,390));note.Arrange(new Rect(0,0,320,390));note.UpdateLayout();if(mini.Items.Count!=1)throw new Exception("widget");w.Measure(new Size(850,600));w.Arrange(new Rect(0,0,850,600));w.UpdateLayout();if(tasks.Items.Count==0||!File.Exists(path))throw new Exception("test");var item=current.Items[0];foreach(string id in new[]{"pin","done","del"}){var btn=new Button{Name=id,DataContext=item};Row(btn,new RoutedEventArgs(Button.ClickEvent,btn));}if(!item.Done||!item.Star||tasks.Items.Count!=0)throw new Exception("actions");Undo();if(mini.Items.Count!=0||tasks.Items.Count!=1||current!=second)throw new Exception("undo");search.Text="abc";if(tasks.Items.Count!=0)throw new Exception("search");Select(data[0]);if(current==second)throw new Exception("switch");using(var f=File.OpenRead(path))if(((List<Board>)xml.Deserialize(f)).Last().Items.Count!=1)throw new Exception("save");w.Opacity=note.Opacity=0;w.ShowInTaskbar=false;w.Show();ToggleNote();w.Close();if(w.IsVisible||!note.IsVisible)throw new Exception("hide main");ToggleNote();if(!w.IsVisible||note.IsVisible)throw new Exception("restore");w.Close();return;}
+SetupNote(test);if(!test){w.Activated+=delegate{Reload();};note.Activated+=delegate{Reload();};}if(test){var second=new Board{Name="学习"};data.Add(second);Select(second);quick.Text="测试";((Button)note.FindName("plus")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));note.Measure(new Size(320,390));note.Arrange(new Rect(0,0,320,390));note.UpdateLayout();if(mini.Items.Count!=1)throw new Exception("widget");w.Measure(new Size(850,600));w.Arrange(new Rect(0,0,850,600));w.UpdateLayout();if(tasks.Items.Count==0||!File.Exists(path))throw new Exception("test");var item=current.Items[0];foreach(string id in new[]{"move","pin","done","del"}){var btn=new Button{Name=id,DataContext=item};Row(btn,new RoutedEventArgs(Button.ClickEvent,btn));if(id=="move"&&(!item.Active||lanes[1].Items.Count!=1||!Decode(File.ReadAllText(path)).Last().Items[0].Active))throw new Exception("progress");}if(!item.Done||!item.Star||tasks.Items.Count!=0)throw new Exception("actions");Undo();if(mini.Items.Count!=0||lanes[2].Items.Count!=1||current!=second)throw new Exception("undo");search.Text="abc";if(lanes[2].Items.Count!=0)throw new Exception("search");Select(data[0]);if(current==second)throw new Exception("switch");if(Decode(File.ReadAllText(path)).Last().Items.Count!=1)throw new Exception("save");var external=Decode(baseline);external.Last().Items[0].Title="插件更新";File.WriteAllText(path,Encode(external));try{Save();throw new Exception("conflict");}catch(IOException){}Reload();if(data.Last().Items[0].Title!="插件更新")throw new Exception("reload");try{Decode(baseline.Replace("done","bad"));throw new Exception("validation");}catch(InvalidDataException){}w.Opacity=note.Opacity=0;w.ShowInTaskbar=false;w.Show();ToggleNote();w.Close();if(w.IsVisible||!note.IsVisible)throw new Exception("hide main");ToggleNote();if(!w.IsVisible||note.IsVisible)throw new Exception("restore");w.Close();return;}
 w.ContentRendered+=delegate{input.Focus();};new Application().Run(w);
 }
 [STAThread] static void Main(string[] args){
@@ -187,6 +255,9 @@ if(!first){MessageBox.Show("拾记已在运行，请从任务栏打开。");retu
 try{new Todo().Run(test);}catch(Exception e){if(test){File.WriteAllText("work/error.txt",e.ToString());Environment.ExitCode=1;}else MessageBox.Show(e.Message,"拾记");}
 }}
 }
+
+
+
 
 
 
