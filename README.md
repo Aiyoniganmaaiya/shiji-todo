@@ -97,3 +97,7 @@ $f="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 ```
 
 自检只使用当前目录下 work 中的测试文件。返回 0 表示成功。
+
+## Contributors · 贡献者
+
+[Aiwanna](https://github.com/Aiyoniganmaaiya) 创建并维护 Pinbit，[OpenAI Codex](https://openai.com/codex/) 作为 AI 编程助手参与开发。详见[贡献者名单](CONTRIBUTORS.md)。
