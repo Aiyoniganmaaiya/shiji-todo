@@ -13,6 +13,12 @@
 
 写代码时，刚修完登录问题，又发现一个边界条件，还想顺手改按钮文案？把这些事交给 Pinbit 。你可以在桌面便签里敲一行，也可以直接让 Codex 记下来，继续手头的工作。
 
+## 界面语言 / Language
+
+在左侧栏底部切换简体中文、繁體中文、English、Bahasa Melayu 或日本語。默认跟随 Windows 显示语言，其他语言回退到英语。偏好保存在本机 lists.language 文件中，不修改任务内容。
+
+Use the language menu at the bottom left. Changes apply immediately to the board and desktop widget. Your list names and tasks stay in their original language.
+
 ## 一块看板，记住开发进度
 
 | 功能 | 怎么用 |
@@ -46,7 +52,7 @@
 
 ## 轻量与性能
 
- Pinbit 采用原生 WPF，面向快速记录和频繁切换。当前 Windows 可执行文件约 **110 KiB**，单文件免安装，复用系统自带的 .NET Framework。看板使用列表虚拟化和控件回收，减少滚动时反复创建界面元素的开销。
+ Pinbit 采用原生 WPF，面向快速记录和频繁切换。当前 Windows 可执行文件约 **121 KiB**，单文件免安装，复用系统自带的 .NET Framework。看板使用列表虚拟化和控件回收，减少滚动时反复创建界面元素的开销。
 
 每次修改都会保存完整 JSON 文件。尚未进行大规模任务压力测试，文件体积不代表运行内存占用。
 
