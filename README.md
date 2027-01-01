@@ -1,12 +1,17 @@
-# 拾记 Todo
+<img src='pinbit.png' width='72' alt='Pinbit'>
+
+# Pinbit
+
+**Pin your thoughts. Keep your flow.**
+随手记下灵感，继续专注开发。
 
 **为 Vibe Coding 准备的轻量 Windows 待办看板，支持 Codex 专属插件。**
 
-![拾记 Todo 界面预览，左侧切换清单，右侧按待办、进行中和已完成分栏](preview.png)
+![Pinbit 界面预览，左侧切换清单，右侧按待办、进行中和已完成分栏](preview.png)
 
-[下载 Windows 应用](https://github.com/Aiyoniganmaaiya/shiji-todo/raw/main/Todo.exe) · [下载拾记 Codex 插件](https://github.com/Aiyoniganmaaiya/shiji-todo/raw/main/shiji-todo.zip) · [查看数据格式](./lists.schema.json)
+[下载 Windows 应用](https://github.com/Aiyoniganmaaiya/pinbit/raw/main/Pinbit.exe) · [下载 Pinbit  Codex 插件](https://github.com/Aiyoniganmaaiya/pinbit/raw/main/pinbit-codex.zip) · [查看数据格式](./lists.schema.json)
 
-写代码时，刚修完登录问题，又发现一个边界条件，还想顺手改按钮文案？把这些事交给拾记。你可以在桌面便签里敲一行，也可以直接让 Codex 记下来，继续手头的工作。
+写代码时，刚修完登录问题，又发现一个边界条件，还想顺手改按钮文案？把这些事交给 Pinbit 。你可以在桌面便签里敲一行，也可以直接让 Codex 记下来，继续手头的工作。
 
 ## 一块看板，记住开发进度
 
@@ -20,7 +25,7 @@
 
 ## 让 Codex 帮你记住下一步
 
-**[获取拾记 Todo 专属插件包](https://github.com/Aiyoniganmaaiya/shiji-todo/raw/main/shiji-todo.zip)**，让 Codex 直接管理同一份本地看板。支持新建、改名、删除清单和任务，以及跨清单移动、星标、状态切换和批量操作。
+**[获取Pinbit 专属插件包](https://github.com/Aiyoniganmaaiya/pinbit/raw/main/pinbit-codex.zip)**，让 Codex 直接管理同一份本地看板。支持新建、改名、删除清单和任务，以及跨清单移动、星标、状态切换和批量操作。
 
 试试把下面三句话用在一次开发里。
 
@@ -32,18 +37,22 @@
 
 ### 在 Windows Codex 中使用
 
-1. 双击 Todo.exe，先创建一个清单。应用会自动保存到本机。
+1. 双击 Pinbit.exe，先创建一个清单。应用会自动保存到本机。
 2. 下载并解压插件 ZIP。在支持本地插件的 Codex 环境中加载包含 plugin.json 的目录。也可以把压缩包交给 Codex，请它将其中的 manage-todo 技能安装为本地技能。
-3. 使用 PowerShell 7.6 或更高版本，允许 Codex 按需访问本机拾记数据目录。先试一句「只读查看拾记有哪些清单」。
-4. 修改后切回拾记窗口即可刷新。外部更新会清空应用本次会话的撤销记录。
+3. 使用 PowerShell 7.6 或更高版本，允许 Codex 按需访问本机 Pinbit 数据目录。先试一句「只读查看 Pinbit 有哪些清单」。
+4. 修改后切回 Pinbit 窗口即可刷新。外部更新会清空应用本次会话的撤销记录。
 
 插件包仅包含技能说明、PowerShell 脚本和 JSON Schema，不包含个人待办。使用 Codex 时，所读取的任务内容可能进入对话上下文。请按需授予权限。
 
 ## 轻量与性能
 
-拾记采用原生 WPF，面向快速记录和频繁切换。当前 Windows 可执行文件约 **69 KiB**，单文件免安装，复用系统自带的 .NET Framework。看板使用列表虚拟化和控件回收，减少滚动时反复创建界面元素的开销。
+ Pinbit 采用原生 WPF，面向快速记录和频繁切换。当前 Windows 可执行文件约 **110 KiB**，单文件免安装，复用系统自带的 .NET Framework。看板使用列表虚拟化和控件回收，减少滚动时反复创建界面元素的开销。
 
 每次修改都会保存完整 JSON 文件。尚未进行大规模任务压力测试，文件体积不代表运行内存占用。
+
+## 从拾记升级
+
+Pinbit 1.2.0 沿用拾记的本地目录和数据格式。完全退出旧应用和便签后打开 Pinbit.exe，已有清单与星标会自动显示。无需重新导入 JSON。原插件用户可继续使用原来的插件，无需重复安装。
 
 ## 快捷键与升级
 
@@ -77,8 +86,8 @@
 
 ```powershell
 $f="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
-& "$f\csc.exe" /target:winexe /optimize+ /out:Todo.exe /lib:"$f\WPF" /r:PresentationCore.dll,PresentationFramework.dll,WindowsBase.dll,System.Xaml.dll,System.Web.Extensions.dll Todo.cs
-(Start-Process .\Todo.exe -ArgumentList '--test' -WindowStyle Hidden -Wait -PassThru).ExitCode
+& "$f\csc.exe" /target:winexe /optimize+ /win32icon:Pinbit.ico /resource:pinbit.png,pinbit.png /out:Pinbit.exe /lib:"$f\WPF" /r:PresentationCore.dll,PresentationFramework.dll,WindowsBase.dll,System.Xaml.dll,System.Web.Extensions.dll Pinbit.cs
+(Start-Process .\Pinbit.exe -ArgumentList '--test' -WindowStyle Hidden -Wait -PassThru).ExitCode
 ```
 
 自检只使用当前目录下 work 中的测试文件。返回 0 表示成功。

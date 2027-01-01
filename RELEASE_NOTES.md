@@ -1,27 +1,13 @@
-## 拾记 · Todo 1.0.0
+# Pinbit 1.2.0
 
-单文件 C# WPF 桌面待办应用，下载 `Todo.exe` 双击即可运行（Windows 10/11 自带 .NET Framework 4.x，无需安装）。
+**Pin your thoughts. Keep your flow.**
 
-### 功能
+拾记 Todo 正式更名为 Pinbit。主窗口、Windows 图标、桌面便签和 Codex 插件换上统一的紫色图钉标识。
 
-- **多清单**：新建 / 改名 / 删除清单，删除支持撤销
-- **待办管理**：回车添加、勾选完成、★ 星标置顶、一键删除
-- **搜索与筛选**：实时搜索（`Ctrl+F`），可隐藏已完成事项
-- **进度统计**：待办计数 + 完成进度条
-- **桌面便签**：贴桌面小窗，只显示未完成事项，可拖动、可置顶，关闭主窗口即收纳为便签，位置与状态自动恢复
-- **本地自动保存**：数据存于 `%LOCALAPPDATA%\ShijiTodo\lists.xml`，临时文件 + 原子替换防损坏
-- **单实例运行**：重复启动会提示从任务栏打开已有窗口
+![Pinbit 看板](https://raw.githubusercontent.com/Aiyoniganmaaiya/pinbit/v1.2.0/preview.png)
 
-### 快捷键
+- **Pinbit.exe** · Windows 单文件桌面看板，约 110 KiB。下载后直接运行。
+- **pinbit-codex.zip** · 可选的 Pinbit for Codex 本地插件。使用 Windows 和 PowerShell 7.6+，在对话中管理任务、清单、状态和星标。
+- **lists.schema.json** · 供本地工具校验数据格式。
 
-| 快捷键 | 作用 |
-| --- | --- |
-| `Enter` | 添加事项 |
-| `Ctrl + N` | 新建清单 |
-| `Ctrl + F` | 搜索 |
-| `Esc` | 清空搜索 |
-
-### 附件说明
-
-- `Todo.exe`：64 位 Windows 可执行文件，SHA256 `9B20162F6A6860990D453D52C36D19A79BAFDBB4E138A434EC9A087E3AFE5198`
-- 源码：`Todo.cs`（单文件，含 XAML 与全部逻辑），构建方式见 README
+升级前请退出旧版和便签。Pinbit 沿用原来的 %LOCALAPPDATA%\ShijiTodo 数据目录，已有 JSON、清单 ID、任务顺序和便签设置保持不变。旧 XML 仅在没有 JSON 时自动导入。

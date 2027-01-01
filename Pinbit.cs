@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -8,10 +8,10 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Threading;
-public class Entry { public string Id=Guid.NewGuid().ToString(); public bool Active{get;set;} public string Title{get;set;} public bool Done{get;set;} public bool Star{get;set;} }
+[assembly:System.Reflection.AssemblyProduct("Pinbit")][assembly:System.Reflection.AssemblyTitle("Pinbit")][assembly:System.Reflection.AssemblyVersion("1.2.0.0")]public class Entry { public string Id=Guid.NewGuid().ToString(); public bool Active{get;set;} public string Title{get;set;} public bool Done{get;set;} public bool Star{get;set;} }
 public class Board { public string Id=Guid.NewGuid().ToString(); public int CountOpen {get{return Items.Count(x=>!x.Done);}} public string Name{get;set;} public List<Entry> Items=new List<Entry>(); public override string ToString(){return Name+"    "+Items.Count(x=>!x.Done);} }
 class Todo {
-const string ui=@"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Title='拾记  ·  Todo' Width='1130' Height='720' MinWidth='890' MinHeight='460' WindowStartupLocation='CenterScreen' FontFamily='Microsoft YaHei UI' FontSize='14' Background='White' Foreground='#222941'>
+const string ui=@"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Title='Pinbit' Width='1130' Height='720' MinWidth='890' MinHeight='460' WindowStartupLocation='CenterScreen' FontFamily='Microsoft YaHei UI' FontSize='14' Background='White' Foreground='#222941'>
 <Window.Resources>
 <Style TargetType='Button'><Setter Property='Background' Value='#E8EBF6'/><Setter Property='Foreground' Value='#455177'/><Setter Property='Cursor' Value='Hand'/><Setter Property='Padding' Value='12,7'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='Button'><Border x:Name='box' CornerRadius='8' Background='{TemplateBinding Background}' Padding='{TemplateBinding Padding}'><ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='box' Property='Opacity' Value='0.72'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
 <Style TargetType='TextBox'><Setter Property='BorderThickness' Value='0'/><Setter Property='Padding' Value='8,7'/><Setter Property='VerticalContentAlignment' Value='Center'/></Style>
@@ -20,7 +20,7 @@ const string ui=@"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/pr
 <DockPanel><CheckBox Name='done' Margin='0,3,9,0' VerticalAlignment='Top' IsChecked='{Binding Done,Mode=OneWay}' ToolTip='完成或恢复'/><TextBlock Name='label' Text='{Binding Title}' TextWrapping='Wrap' LineHeight='21'/></DockPanel>
 <DockPanel Margin='0,10,0,0'><Button Name='del' DockPanel.Dock='Right' Background='Transparent' Foreground='#8A92A6' ToolTip='删除' FontSize='17' Padding='6,1'>×</Button>
 <Button Name='pin' DockPanel.Dock='Right' Background='Transparent' Foreground='#8791A5' ToolTip='置顶或取消置顶' FontSize='17' Padding='6,1'>☆</Button>
-<Button Name='move' HorizontalAlignment='Left' FontSize='12' Padding='9,4' Background='#EDF0FF' Foreground='#434EBB'>开始 →</Button></DockPanel>
+<Button Name='move' HorizontalAlignment='Left' FontSize='12' Padding='9,4' Background='#F0ECFF' Foreground='#563DC1'>开始 →</Button></DockPanel>
 </StackPanel></Border><DataTemplate.Triggers>
 <DataTrigger Binding='{Binding Active}' Value='True'><Setter TargetName='move' Property='Content' Value='进行中 · 暂停'/><Setter TargetName='move' Property='Background' Value='#FFF2D8'/><Setter TargetName='move' Property='Foreground' Value='#955509'/></DataTrigger>
 <DataTrigger Binding='{Binding Done}' Value='True'><Setter TargetName='label' Property='TextDecorations' Value='Strikethrough'/><Setter TargetName='label' Property='Foreground' Value='#798297'/><Setter TargetName='move' Property='Content' Value='重新开始'/></DataTrigger>
@@ -28,31 +28,31 @@ const string ui=@"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/pr
 </DataTemplate.Triggers></DataTemplate>
 <Style TargetType='ListBoxItem'><Setter Property='HorizontalContentAlignment' Value='Stretch'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ListBoxItem'><ContentPresenter/></ControlTemplate></Setter.Value></Setter></Style>
 </Window.Resources><Grid><Grid.ColumnDefinitions><ColumnDefinition Width='202'/><ColumnDefinition/></Grid.ColumnDefinitions>
-<Border Background='#F5F6F9' BorderBrush='#E2E5ED' BorderThickness='0,0,1,0' Padding='15,24'><DockPanel>
-<StackPanel DockPanel.Dock='Top' Orientation='Horizontal' Margin='5,0,0,32'><Border CornerRadius='9' Background='#5056CD' Width='34' Height='34'><Path Stroke='White' StrokeThickness='2.5' Data='M8,17 L15,24 L26,10 M8,10 L13,10'/></Border><TextBlock FontSize='19' FontWeight='Bold' Margin='10,3'>拾记</TextBlock></StackPanel>
+<Border Background='#F6F5FA' BorderBrush='#E2E5ED' BorderThickness='0,0,1,0' Padding='15,24'><DockPanel>
+<StackPanel DockPanel.Dock='Top' Orientation='Horizontal' Margin='5,0,0,32'><Image Name='brand' Width='36' Height='36'/><TextBlock FontFamily='Segoe UI' FontSize='24' FontWeight='Bold' Margin='10,0' Foreground='#26203E'>Pinbit</TextBlock></StackPanel>
 <TextBlock DockPanel.Dock='Top' Foreground='#727B90' FontSize='12' Margin='8,0,0,10'>我的清单</TextBlock>
-<Button DockPanel.Dock='Bottom' Name='desktop' Background='#E7EAF3' Margin='0,12,0,0'>显示桌面便签</Button>
+<Button DockPanel.Dock='Bottom' Name='desktop' Background='#EDE9FC' Margin='0,12,0,0'>显示桌面便签</Button>
 <Button DockPanel.Dock='Bottom' Name='create' Background='White'>＋ 新建清单</Button>
-<ListBox Name='boards'><ListBox.ItemContainerStyle><Style TargetType='ListBoxItem'><Setter Property='Cursor' Value='Hand'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ListBoxItem'><Border Name='b' Padding='10,11' Margin='0,2' CornerRadius='8' Background='Transparent'><DockPanel><TextBlock Text='{Binding CountOpen}' DockPanel.Dock='Right' FontSize='12' Margin='6,1,0,0' Foreground='#626C88'/><TextBlock FontFamily='Segoe MDL2 Assets' Margin='0,3,9,0' Text='&#xE8FD;'/><TextBlock Text='{Binding Name}' TextTrimming='CharacterEllipsis'/></DockPanel></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='b' Property='Background' Value='#EAECF2'/></Trigger><Trigger Property='IsSelected' Value='True'><Setter TargetName='b' Property='Background' Value='#E2E5FF'/><Setter Property='Foreground' Value='#393FAC'/><Setter Property='FontWeight' Value='SemiBold'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle></ListBox>
+<ListBox Name='boards'><ListBox.ItemContainerStyle><Style TargetType='ListBoxItem'><Setter Property='Cursor' Value='Hand'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ListBoxItem'><Border Name='b' Padding='10,11' Margin='0,2' CornerRadius='8' Background='Transparent'><DockPanel><TextBlock Text='{Binding CountOpen}' DockPanel.Dock='Right' FontSize='12' Margin='6,1,0,0' Foreground='#626C88'/><TextBlock FontFamily='Segoe MDL2 Assets' Margin='0,3,9,0' Text='&#xE8FD;'/><TextBlock Text='{Binding Name}' TextTrimming='CharacterEllipsis'/></DockPanel></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='b' Property='Background' Value='#EAECF2'/></Trigger><Trigger Property='IsSelected' Value='True'><Setter TargetName='b' Property='Background' Value='#E8E3FF'/><Setter Property='Foreground' Value='#5435C1'/><Setter Property='FontWeight' Value='SemiBold'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle></ListBox>
 </DockPanel></Border>
 <DockPanel Grid.Column='1' Margin='25,24'>
 <DockPanel DockPanel.Dock='Top'><StackPanel DockPanel.Dock='Right' Orientation='Horizontal'><Button Name='rename' Background='#F4F5F9'>改名</Button><Button Name='remove' Margin='6,0,0,0' Background='#F4F5F9'>删除清单</Button></StackPanel><TextBlock Name='heading' TextTrimming='CharacterEllipsis' FontSize='25' FontWeight='Bold'/></DockPanel>
-<DockPanel DockPanel.Dock='Top' Margin='0,10,0,20'><TextBlock Name='stats' Foreground='#697490' FontSize='13'/><ProgressBar Name='bar' Margin='18,0,0,0' Height='5' BorderThickness='0' Background='#ECEEF5' Foreground='#565EDB'/></DockPanel>
+<DockPanel DockPanel.Dock='Top' Margin='0,10,0,20'><TextBlock Name='stats' Foreground='#697490' FontSize='13'/><ProgressBar Name='bar' Margin='18,0,0,0' Height='5' BorderThickness='0' Background='#ECEEF5' Foreground='#705CF6'/></DockPanel>
 <DockPanel DockPanel.Dock='Top' Margin='0,0,0,18'><CheckBox Name='hide' DockPanel.Dock='Right' VerticalAlignment='Center' Margin='14,0'>隐藏已完成</CheckBox><Border BorderBrush='#DEE2EA' BorderThickness='1' CornerRadius='8'><DockPanel><TextBlock Margin='12,0,0,0' VerticalAlignment='Center' FontFamily='Segoe MDL2 Assets' Text='&#xE721;'/><Grid><TextBox Name='search' Margin='2'/><TextBlock IsHitTestVisible='False' Margin='12,0' VerticalAlignment='Center' Foreground='#848CA1' Text='搜索当前清单    Ctrl + F'><TextBlock.Style><Style TargetType='TextBlock'><Setter Property='Visibility' Value='Collapsed'/><Style.Triggers><DataTrigger Binding='{Binding Text,ElementName=search}' Value=''><Setter Property='Visibility' Value='Visible'/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></Grid></DockPanel></Border></DockPanel>
 <DockPanel DockPanel.Dock='Bottom' Margin='0,10,0,0'><Button Name='undo' DockPanel.Dock='Right'>撤销删除</Button><TextBlock Name='status' VerticalAlignment='Center' Foreground='#697490' FontSize='12'/></DockPanel>
-<Border DockPanel.Dock='Bottom' Background='White' BorderBrush='#D6DAEA' BorderThickness='1' CornerRadius='10' Padding='6' Margin='0,16,0,0'><DockPanel><Button Name='add' DockPanel.Dock='Right' Background='#5056CD' Foreground='White'>＋ 添加任务</Button><Grid><TextBox Name='input'/><TextBlock Name='hint' IsHitTestVisible='False' Margin='10,0' VerticalAlignment='Center' Foreground='#79829A'>记一件事，回车添加</TextBlock></Grid></DockPanel></Border>
+<Border DockPanel.Dock='Bottom' Background='White' BorderBrush='#D6DAEA' BorderThickness='1' CornerRadius='10' Padding='6' Margin='0,16,0,0'><DockPanel><Button Name='add' DockPanel.Dock='Right' Background='#6544DE' Foreground='White'>＋ 添加任务</Button><Grid><TextBox Name='input'/><TextBlock Name='hint' IsHitTestVisible='False' Margin='10,0' VerticalAlignment='Center' Foreground='#79829A'>记一件事，回车添加</TextBlock></Grid></DockPanel></Border>
 <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Name='last'/></Grid.ColumnDefinitions>
-<Border Grid.Column='0' Background='#F5F6F9' CornerRadius='12' Padding='7,13,7,7' Margin='0,0,6,0'><DockPanel>
+<Border Grid.Column='0' Background='#F6F5FA' CornerRadius='12' Padding='7,13,7,7' Margin='0,0,6,0'><DockPanel>
 <StackPanel DockPanel.Dock='Top' Orientation='Horizontal' Margin='7,0,0,12'><Ellipse Width='9' Height='9' Fill='#8796AE'/><TextBlock FontWeight='SemiBold' Margin='8,0'>待办</TextBlock><Border Background='#E6E9F0' CornerRadius='8' Padding='7,1'><TextBlock Name='count0' FontSize='12' Foreground='#515C73'/></Border></StackPanel>
 <Grid><TextBlock Name='empty0' Margin='0,35' HorizontalAlignment='Center' Foreground='#8791A5' FontSize='12'/><ListBox Name='tasks'/></Grid>
 </DockPanel></Border>
 
-<Border Grid.Column='1' Background='#F5F6F9' CornerRadius='12' Padding='7,13,7,7' Margin='6,0,6,0'><DockPanel>
+<Border Grid.Column='1' Background='#F6F5FA' CornerRadius='12' Padding='7,13,7,7' Margin='6,0,6,0'><DockPanel>
 <StackPanel DockPanel.Dock='Top' Orientation='Horizontal' Margin='7,0,0,12'><Ellipse Width='9' Height='9' Fill='#E79A29'/><TextBlock FontWeight='SemiBold' Margin='8,0'>进行中</TextBlock><Border Background='#E6E9F0' CornerRadius='8' Padding='7,1'><TextBlock Name='count1' FontSize='12' Foreground='#515C73'/></Border></StackPanel>
 <Grid><TextBlock Name='empty1' Margin='0,35' HorizontalAlignment='Center' Foreground='#8791A5' FontSize='12'/><ListBox Name='active'/></Grid>
 </DockPanel></Border>
 
-<Border Grid.Column='2' Background='#F5F6F9' CornerRadius='12' Padding='7,13,7,7' Margin='6,0,0,0'><DockPanel>
+<Border Grid.Column='2' Background='#F6F5FA' CornerRadius='12' Padding='7,13,7,7' Margin='6,0,0,0'><DockPanel>
 <StackPanel DockPanel.Dock='Top' Orientation='Horizontal' Margin='7,0,0,12'><Ellipse Width='9' Height='9' Fill='#23A67E'/><TextBlock FontWeight='SemiBold' Margin='8,0'>已完成</TextBlock><Border Background='#E6E9F0' CornerRadius='8' Padding='7,1'><TextBlock Name='count2' FontSize='12' Foreground='#515C73'/></Border></StackPanel>
 <Grid><TextBlock Name='empty2' Margin='0,35' HorizontalAlignment='Center' Foreground='#8791A5' FontSize='12'/><ListBox Name='finished'/></Grid>
 </DockPanel></Border>
@@ -194,17 +194,17 @@ Get<Button>("desktop").Content=note.IsVisible?"隐藏桌面便签":"显示桌面
 Remember();
 }
 void SetupNote(bool test){
-note=(Window)XamlReader.Parse(@"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='拾记 · 桌面便签' Width='320' Height='440' WindowStyle='None' ResizeMode='NoResize' ShowInTaskbar='False' FontFamily='Microsoft YaHei UI' FontSize='13' Background='#F4F6FE'>
+note=(Window)XamlReader.Parse(@"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='Pinbit · 桌面便签' Width='320' Height='440' WindowStyle='None' ResizeMode='NoResize' ShowInTaskbar='False' FontFamily='Microsoft YaHei UI' FontSize='13' Background='#F7F5FF'>
 <Border BorderBrush='#BAC4E8' BorderThickness='1'><DockPanel>
-<Border Name='handle' DockPanel.Dock='Top' Background='#444BB9' Padding='12,10' Cursor='SizeAll'><DockPanel>
+<Border Name='handle' DockPanel.Dock='Top' Background='#302654' Padding='12,10' Cursor='SizeAll'><DockPanel><Image Name='miniBrand' Width='24' Height='24' Margin='0,0,8,0'/>
 <Button DockPanel.Dock='Right' Name='dismiss' Padding='7,2' Background='Transparent' Foreground='White' ToolTip='关闭便签，返回主窗口'>×</Button>
-<Button DockPanel.Dock='Right' Name='open' Padding='7,2' Background='#465583' Foreground='White'>主窗口</Button>
+<Button DockPanel.Dock='Right' Name='open' Padding='7,2' Background='#514477' Foreground='White'>主窗口</Button>
 <TextBlock Name='title' Foreground='White' FontWeight='Bold' VerticalAlignment='Center' TextTrimming='CharacterEllipsis'/></DockPanel></Border>
 <DockPanel DockPanel.Dock='Bottom' Margin='12,5,12,10'><CheckBox Name='above' DockPanel.Dock='Right'>始终置顶</CheckBox><TextBlock Foreground='#657294'>仅显示未完成事项</TextBlock></DockPanel>
 <DockPanel DockPanel.Dock='Top' Margin='10'><Button Name='plus' DockPanel.Dock='Right' Background='#5364DB' Foreground='White'>＋</Button><Grid><TextBox Name='quick'/><TextBlock Name='placeholder' VerticalAlignment='Center' Margin='10,0' Foreground='#8691AC' IsHitTestVisible='False'>添加待办</TextBlock></Grid></DockPanel>
 <Grid Margin='6,0'><TextBlock Name='clear' VerticalAlignment='Center' HorizontalAlignment='Center' Foreground='#657294'>暂无待办</TextBlock><ListBox Name='mini'/></Grid>
 </DockPanel></Border></Window>");
-note.Resources=w.Resources;
+note.Resources=w.Resources;((Image)note.FindName("miniBrand")).Source=w.Icon;note.Icon=w.Icon;
 mini=(ListBox)note.FindName("mini");mini.ItemTemplate=tasks.ItemTemplate;
 mini.AddHandler(Button.ClickEvent,new RoutedEventHandler(Row));
 quick=(TextBox)note.FindName("quick");
@@ -235,7 +235,7 @@ if(p[0]=="True"){if(int.TryParse(p[4],out index)&&index>=0&&index<data.Count)Sel
 }
 
 void Run(bool test){
-if(test){Directory.CreateDirectory("work");path=Path.Combine(Environment.CurrentDirectory,"work",Guid.NewGuid()+".json");}LoadData();w=(Window)XamlReader.Parse(ui);boards=Get<ListBox>("boards");tasks=Get<ListBox>("tasks");input=Get<TextBox>("input");search=Get<TextBox>("search");
+if(test){Directory.CreateDirectory("work");path=Path.Combine(Environment.CurrentDirectory,"work",Guid.NewGuid()+".json");}LoadData();w=(Window)XamlReader.Parse(ui);w.Icon=System.Windows.Media.Imaging.BitmapFrame.Create(System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("pinbit.png"));Get<Image>("brand").Source=w.Icon;boards=Get<ListBox>("boards");tasks=Get<ListBox>("tasks");input=Get<TextBox>("input");search=Get<TextBox>("search");
 boards.ItemsSource=data;
 lanes=new[]{tasks,Get<ListBox>("active"),Get<ListBox>("finished")};foreach(var lane in lanes){lane.ItemTemplate=(DataTemplate)w.Resources["card"];lane.AddHandler(Button.ClickEvent,new RoutedEventHandler(Row));}boards.SelectionChanged+=delegate{var b=boards.SelectedItem as Board;if(b!=null&&current!=b){current=b;search.Clear();Refresh();}};
 Select(data[0]);Get<TextBlock>("status").Text="本机自动保存   ·   Ctrl+N 新建清单";
@@ -251,13 +251,7 @@ w.ContentRendered+=delegate{input.Focus();};new Application().Run(w);
 [STAThread] static void Main(string[] args){
 bool test=args.Contains("--test");bool first;
 using(var mutex=new System.Threading.Mutex(true,test?"ShijiTodoTest":"ShijiTodoLocalV1",out first)){
-if(!first){MessageBox.Show("拾记已在运行，请从任务栏打开。");return;}
-try{new Todo().Run(test);}catch(Exception e){if(test){File.WriteAllText("work/error.txt",e.ToString());Environment.ExitCode=1;}else MessageBox.Show(e.Message,"拾记");}
+if(!first){MessageBox.Show("Pinbit 已在运行，请从任务栏打开。");return;}
+try{new Todo().Run(test);}catch(Exception e){if(test){File.WriteAllText("work/error.txt",e.ToString());Environment.ExitCode=1;}else MessageBox.Show(e.Message,"Pinbit");}
 }}
 }
-
-
-
-
-
-
