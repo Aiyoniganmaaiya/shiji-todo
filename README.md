@@ -8,6 +8,8 @@
 
 Pinbit is a lightweight Windows task board for vibe coding. Capture a bug in the desktop widget or ask Codex to add it to the same board while you keep coding.
 
+<a href="https://www.producthunt.com/products/pinbit?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-pinbit" target="_blank" rel="noopener noreferrer"><img alt="Pinbit - A lightweight Windows task board for developers | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1394934&amp;theme=light&amp;t=1798813290871"></a>
+
 ![Pinbit with project lists on the left and To Do, In Progress, and Done columns on the right](preview.png)
 
 [Download for Windows](https://github.com/Aiyoniganmaaiya/pinbit/raw/main/Pinbit.exe) · [Get the Codex plugin](https://github.com/Aiyoniganmaaiya/pinbit/raw/main/pinbit-codex.zip) · [View the JSON schema](./lists.schema.json)

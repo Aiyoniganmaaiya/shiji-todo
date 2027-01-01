@@ -8,6 +8,8 @@
 
 Pinbit 是一款为 Vibe Coding 设计的轻量 Windows 待办看板。写代码时发现了 Bug，可以在桌面便签里记一笔，也可以让 Codex 直接添加到同一块看板。
 
+<a href="https://www.producthunt.com/products/pinbit?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-pinbit" target="_blank" rel="noopener noreferrer"><img alt="Pinbit - A lightweight Windows task board for developers | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1394934&amp;theme=light&amp;t=1798813290871"></a>
+
 ![Pinbit 左侧为项目清单，右侧按待办、进行中和已完成分栏](preview.png)
 
 [下载 Windows 应用](https://github.com/Aiyoniganmaaiya/pinbit/raw/main/Pinbit.exe) · [下载 Codex 插件](https://github.com/Aiyoniganmaaiya/pinbit/raw/main/pinbit-codex.zip) · [查看 JSON Schema](./lists.schema.json)

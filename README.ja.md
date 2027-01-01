@@ -8,6 +8,8 @@
 
 Pinbit は、バイブコーディングに役立つ Windows 向けの軽量タスクボードです。開発中に気づいたバグをデスクトップの付箋に書き留めたり、Codex に頼んで同じボードに追加したりできます。
 
+<a href="https://www.producthunt.com/products/pinbit?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-pinbit" target="_blank" rel="noopener noreferrer"><img alt="Pinbit - A lightweight Windows task board for developers | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1394934&amp;theme=light&amp;t=1798813290871"></a>
+
 ![左側にプロジェクト一覧、右側に未着手・進行中・完了の3列を表示した Pinbit の画面](preview.png)
 
 [Windows 版をダウンロード](https://github.com/Aiyoniganmaaiya/pinbit/raw/main/Pinbit.exe) · [Codex プラグインを入手](https://github.com/Aiyoniganmaaiya/pinbit/raw/main/pinbit-codex.zip) · [JSON スキーマを見る](./lists.schema.json)
